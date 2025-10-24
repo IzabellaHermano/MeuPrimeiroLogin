@@ -32,43 +32,54 @@ class MainActivity : ComponentActivity() {
         }
         
     }
+    private fun isEmailValid(email: String): Boolean {
+        val emailPattern = "[a-zA-Z0-9._-]+@[a-z]+\\.+[a-z]+"
+        return email.matches(emailPattern.toRegex())
+    }
 
     private fun performLogin() {
-        // Obtém o texto digitado nos campos de usuário e senha
-        val username = editTextUsername.text.toString().trim() // Remove espaços extras
+        val username = editTextUsername.text.toString().trim()
         val password = editTextPassword.text.toString().trim()
-
-        // Reseta a mensagem de erro e a visibilidade antes de uma nova tentativa de login
         textViewError.text = ""
         textViewError.visibility = View.GONE
-
-        // Validação: verifica se o campo de usuário está vazio
         if (username.isEmpty()) {
             textViewError.text = "Por favor, insira seu nome de usuário ou e-mail."
-            textViewError.visibility = View.VISIBLE // Torna o TextView visível
-            editTextUsername.requestFocus() // Coloca o foco no campo de usuário
-            return // Interrompe a execução da função
+            textViewError.visibility = View.VISIBLE
+            editTextUsername.requestFocus()
+            return
         }
-
-        // Validação: verifica se o campo de senha está vazio
         if (password.isEmpty()) {
             textViewError.text = "Por favor, insira sua senha."
             textViewError.visibility = View.VISIBLE
             editTextPassword.requestFocus()
             return
         }
-
-        // Simulação de login com credenciais fixas: usuário "teste", senha "123"
-        if (username == "teste" && password == "123") {
+        // Verifica formato de e-mail se tiver '@'
+        if (username.contains("@") && !isEmailValid(username)) {
+            textViewError.text = "E-mail inválido. Verifique o formato."
+            textViewError.visibility = View.VISIBLE
+            editTextUsername.requestFocus()
+            return
+        }
+        //Verifica tamanho mínimo da senha
+        if (password.length < 6) {
+            textViewError.text = "A senha deve ter no mínimo 6 caracteres."
+            textViewError.visibility = View.VISIBLE
+            editTextPassword.requestFocus()
+            return
+        }
+        // Login Simulado
+        if (username == "teste" && password == "123456") {
             Toast.makeText(this, "Login bem-sucedido!", Toast.LENGTH_SHORT).show()
             val intent = Intent(this, HomeActivity::class.java)
             startActivity(intent)
-
-
         } else {
-            // Credenciais inválidas
             textViewError.text = "Nome de usuário ou senha inválidos."
             textViewError.visibility = View.VISIBLE
+        }
+        val textViewForgotPassword = findViewById<TextView>(R.id.textViewForgotPassword)
+        textViewForgotPassword.setOnClickListener {
+            Toast.makeText(this, "Função de recuperação de senha em desenvolvimento!", Toast.LENGTH_SHORT).show()
         }
     }
 }
